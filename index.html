@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DMX Web Controller</title>
+  <style>
+    body {
+      background: #181a23;
+      color: #f3f6fa;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    .container {
+      padding: 28px 10px 36px 10px;
+      max-width: 1000px;
+      margin: auto;
+    }
+    h1 {
+      color: #6c63ff;
+      margin-bottom: 12px;
+      letter-spacing: 2.5px;
+      font-weight: 700;
+      text-shadow: 0 2px 8px #0006;
+    }
+    .section {
+      background: #23283b;
+      border-radius: 18px;
+      box-shadow: 0 4px 24px #0007;
+      margin: 32px 0;
+      padding: 32px 18px 26px 18px;
+      border: 1.5px solid #6c63ff;
+    }
+    .row {
+      display: flex;
+      justify-content: center;
+      gap: 36px;
+      margin: 18px 0;
+      flex-wrap: wrap;
+    }
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: 500;
+      color: #a3c4f3;
+      letter-spacing: 0.5px;
+    }
+    input[type="number"] {
+      padding: 10px;
+      width: 100px;
+      border-radius: 8px;
+      border: 2px solid #6c63ff;
+      background: #23283b;
+      color: #f3f6fa;
+      font-size: 1.1em;
+      text-align: center;
+      box-shadow: 0 1px 6px #0003;
+      transition: border 0.2s;
+    }
+    input[type="number"]:focus {
+      border: 2px solid #f7b801;
+      outline: none;
+    }
+    button, select {
+      padding: 13px 26px;
+      background: linear-gradient(90deg, #6c63ff 60%, #48c6ef 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      margin: 7px 5px;
+      cursor: pointer;
+      font-size: 1.08em;
+      font-weight: 500;
+      box-shadow: 0 2px 12px #0003;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:hover, select:hover {
+      background: linear-gradient(90deg, #48c6ef 60%, #6c63ff 100%);
+      transform: translateY(-2px) scale(1.05);
+    }
+    button[disabled] {
+      background: #444;
+      color: #aaa;
+      cursor: not-allowed;
+    }
+    .sliders {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 48px;
+      margin-top: 32px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .slider-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 80px;
+    }
+    input.vertical-slider[type="range"] {
+      writing-mode: bt-lr;
+      -webkit-appearance: slider-vertical;
+      height: 240px;
+      width: 44px;
+      background: #23283b;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      accent-color: #6c63ff;
+      box-shadow: 0 1px 8px #0003;
+      transition: accent-color 0.2s;
+    }
+    input.vertical-slider[type="range"]:focus {
+      accent-color: #f7b801;
+    }
+    .value-display {
+      color: #f7b801;
+      margin-top: 3px;
+      font-size: 1.18em;
+      font-weight: bold;
+      background: #23283b;
+      border-radius: 7px;
+      padding: 4px 12px;
+      min-width: 40px;
+      text-align: center;
+      box-shadow: 0 1px 6px #0002;
+    }
+    .queue-label {
+      color: #a3f7bf;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      white-space: pre-line;
+      font-size: 1.18em;
+      margin-top: 10px;
+      background: #23283b;
+      border-radius: 8px;
+      padding: 10px 14px;
+      min-width: 240px;
+      max-width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #6c63ff;
+      box-shadow: 0 2px 8px #0002;
+    }
+    .queue-file {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 8px 0;
+      border-bottom: 1px solid #3e2c6d;
+      transition: background 0.18s, color 0.18s;
+      cursor: pointer;
+      position: relative;
+      border-radius: 5px;
+    }
+    .queue-file:last-child {
+      border-bottom: none;
+    }
+    .queue-file:hover {
+      background: #48c6ef;
+      color: #23283b;
+    }
+    /* Add style for loaded files */
+    .queue-file.loaded {
+      background: #23283b;
+      color: #a3f7bf;
+      font-weight: 600;
+      border-left: 5px solid #6c63ff;
+      box-shadow: 0 2px 8px #6c63ff33;
+    }
+    .queue-file.selected {
+      background: #48c6ef !important;
+      color: #23283b !important;
+      border-left: 5px solid #f7b801 !important;
+      box-shadow: 0 2px 8px #f7b80133 !important;
+    }
+    .section-title {
+      font-size: 1.23em;
+      color: #6c63ff;
+      margin-bottom: 12px;
+      letter-spacing: 1.2px;
+      font-weight: 600;
+      text-shadow: 0 1px 4px #0004;
+    }
+    @media (max-width: 900px) {
+      .row, .sliders {
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+      }
+      .container {
+        padding: 10px 2px 18px 2px;
+      }
+      .section {
+        padding: 14px 2px 12px 2px;
+      }
+      .queue-label {
+        min-width: 0;
+        width: 100%;
+        font-size: 1em;
+      }
+      .slider-block {
+        width: 100%;
+      }
+    }
+    .tooltip {
+      position: relative;
+      display: inline-block;
+    }
+    /* Fix for select background/text */
+    select#loopMode {
+      background: #fff !important;
+      color: #23283b !important;
+      border: 2px solid #6c63ff;
+      border-radius: 7px;
+      font-weight: 600;
+      padding: 7px 18px;
+      margin-right: 10px;
+    }
+    select#loopMode:focus {
+      border: 2px solid #f7b801 !important;
+      outline: none;
+    }
+    label[for="loopMode"] {
+      color: #6c63ff;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>DMX Web Controller</h1>
+
+    <div class="section">
+      <div class="section-title">Channel Controls</div>
+      <div class="row" style="margin-bottom:0;">
+        <span class="tooltip">
+          <button onclick="resetSliders()" id="resetBtn">🔁 Reset</button>
+        </span>
+        <span class="tooltip">
+          <label for="start" style="margin:0 8px 0 0;">Start:</label>
+          <button type="button" onclick="changeStartEnd('start', -1)" id="startMinusBtn" style="margin-right:2px;">-</button>
+          <input type="number" id="start" value="1" min="1" max="72" oninput="syncStartEnd()" style="width:60px;">
+          <button type="button" onclick="changeStartEnd('start', 1)" id="startPlusBtn" style="margin-left:2px;">+</button>
+        </span>
+        <span class="tooltip">
+          <label for="end" style="margin:0 8px 0 0;">End:</label>
+          <button type="button" onclick="changeStartEnd('end', -1)" id="endMinusBtn" style="margin-right:2px;">-</button>
+          <input type="number" id="end" value="1" min="1" max="72" oninput="syncStartEnd()" style="width:60px;">
+          <button type="button" onclick="changeStartEnd('end', 1)" id="endPlusBtn" style="margin-left:2px;">+</button>
+        </span>
+        <span class="tooltip">
+          <button id="createBtnTop" onclick="showProgramCreate()">📝 Create Program</button>
+        </span>
+        <span class="tooltip">
+          <button id="finalizeBtnTop" onclick="finalize()" style="display:none;">💾 Finalize</button>
+        </span>
+        <span class="tooltip" id="stepDurationContainer" style="display:none;">
+          <label for="stepDuration" style="margin:0 8px 0 0;">Step Duration (sec):</label>
+          <button type="button" id="stepDurationMinusBtn" style="margin-right:2px;">-</button>
+          <input type="number" id="stepDuration" min="0.1" max="60" step="0.1" value="1.0" style="width:70px;">
+          <button type="button" id="stepDurationPlusBtn" style="margin-left:2px;">+</button>
+        </span>
+        <span class="tooltip">
+          <button id="saveStepBtnTop" onclick="saveStep()" style="display:none;">➕ Save Step</button>
+        </span>
+        <span class="tooltip" id="resetStepsBtnTopContainer" style="display:none;">
+          <button id="resetStepsBtnTop" onclick="resetSavedSteps()" style="background:#f44336;">🗑️ Reset Steps</button>
+        </span>
+      </div>
+      <div class="sliders"></div>
+      <!-- Move light numbers/selection UI inside a container, hidden unless programMode -->
+      <div id="lightSelectionArea" style="display:none;">
+        <div id="lightNumbersRow" style="display:flex; justify-content:center; gap:18px; margin:18px 0 0 0; flex-wrap:wrap;"></div>
+        <div style="margin:10px 0;">
+          <button id="setSelectionBtn" type="button"
+            style="padding:13px 26px; border-radius:10px; background:linear-gradient(90deg, #6c63ff 60%, #48c6ef 100%); color:#fff; font-weight:500; font-size:1.08em; margin-right:10px; border:none; box-shadow:0 2px 12px #0003; transition:background 0.2s, transform 0.1s; display:none;">
+            Set Selection
+          </button>
+          <button id="resetSelectionBtn" type="button"
+            style="padding:13px 26px; border-radius:10px; background:linear-gradient(90deg, #6c63ff 60%, #48c6ef 100%); color:#fff; font-weight:500; font-size:1.08em; margin-right:10px; border:none; box-shadow:0 2px 12px #0003; transition:background 0.2s, transform 0.1s; display:none;">
+            Reset Selection
+          </button>
+        </div>
+      </div>
+      <!-- <div id="currentLightRange" style="margin:10px 0 0 0; font-size:1.9em; color:#f7b801;"></div> -->
+    </div>
+
+    <div class="section">
+      <div class="section-title">Programs & Playback</div>
+      <div class="row">
+        <span class="tooltip">
+          <!-- Removed: View Saved Files button -->
+        </span>
+        <span class="tooltip">
+          <button id="loadProgramsBtn" onclick="showFileListPopup()">📤 Load File</button>
+        </span>
+        <span class="tooltip">
+          <button id="playStopBtn" onclick="togglePlayStop()">▶️ Play</button>
+        </span>
+        <span class="tooltip">
+          <button id="pauseResumeBtn" onclick="togglePauseResume()" style="display:none;">⏸️ Pause</button>
+        </span>
+        <div class="row">
+          <div style="display:flex; flex-direction:column; align-items:flex-start; gap:18px; margin-left:32px;">
+            <div style="display:flex; flex-direction:row; align-items:center; gap:80px; margin-top:0;">
+              <div style="display:flex; flex-direction:column; align-items:center;">
+                <span style="font-size:0.98em; color:#a3c4f3; margin-bottom:2px;">Select loop mode</span>
+                <select id="loopMode" onchange="setLoopMode()" style="background:#fff; color:#23283b; border:2px solid #6c63ff; border-radius:7px; font-weight:600; padding:7px 18px; min-width:110px;" title="Select loop mode">
+                  <option value="none">Off</option>
+                  <option value="files">Files</option>
+                  <option value="steps">Steps</option>
+                </select>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:center;">
+                <span style="font-size:0.98em; color:#a3c4f3; margin-bottom:2px;">Adjust playback speed</span>
+                <span style="display: flex; align-items: center;">
+                  <input type="range" id="speedInput" min="0" max="100" step="1" value="10" style="width:260px; height:28px; vertical-align:middle;" onchange="setSpeed()" oninput="updateSpeedValue()" title="Adjust playback speed">
+                  <span id="speedValue" style="min-width:36px; display:inline-block; text-align:center; color:#f7b801; font-weight:bold; font-size:1.2em; margin-left:12px; vertical-align:middle; line-height:28px;">1.0</span>
+                </span>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:center;">
+                <span style="font-size:0.98em; color:#a3c4f3; margin-bottom:2px;">Choose speed source</span>
+                <span style="display:flex; flex-direction:row; gap:18px;">
+                  <button id="useSliderSpeedToggle" type="button" title="Use slider speed" style="padding:10px 32px; border-radius:8px; border:2px solid #6c63ff; background:#23283b; color:#6c63ff; font-weight:bold; font-size:1em; transition:background 0.2s, color 0.2s;">
+                    Slider
+                  </button>
+                  <button id="useSavedDurationToggle" type="button" title="Use saved step duration" style="padding:10px 32px; border-radius:8px; border:2px solid #6c63ff; background:#23283b; color:#6c63ff; font-weight:bold; font-size:1em; transition:background 0.2s, color 0.2s;">
+                    Saved
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="queue-label" id="queueFilesLabel"></div>
+      <div id="webFilePopup" style="display:none; position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); background:#23283b; border:2px solid #6c63ff; border-radius:16px; box-shadow:0 8px 32px #0008; z-index:1000; padding:32px 28px 24px 28px; min-width:320px; max-width:90vw; max-height:70vh; overflow-y:auto;">
+        <div style="font-size:1.2em; font-weight:bold; color:#6c63ff; margin-bottom:18px;">Select a File to Load</div>
+        <div id="webFileList"></div>
+        <button onclick="closeFileListPopup()" style="margin-top:18px; padding:8px 24px; border-radius:8px; background:#f44336; color:#fff; font-weight:bold; border:none; cursor:pointer;">Close</button>
+      </div>
+      <div id="popupOverlay" style="display:none; position:fixed; left:0; top:0; width:100vw; height:100vh; background:#000a; z-index:999;"></div>
+    </div>
+
+    <div id="arduinoStatus" style="margin-bottom:12px; font-size:1.1em; font-weight:bold; color:#f7b801;"></div>
+  </div>
+  <script>
+    let programMode = false;
+    const slidersContainer = document.querySelector('.sliders');
+    slidersContainer.innerHTML = '';
+    const sliderLabels = ["Brightness", "Red", "Green", "Blue", "Flash", "Pattern", "Speed"];
+    for (let index = 0; index < sliderLabels.length; index++) {
+      const label = sliderLabels[index];
+      const block = document.createElement('div');
+      block.className = 'slider-block';
+      block.innerHTML = `
+        <label>${label}</label>
+        <input type="range" min="0" max="255" value="0" id="ch${index}" class="vertical-slider"
+          oninput="updateValue(${index})" style="--val:0;">
+        <div class="value-display" id="val${index}">0</div>
+      `;
+      slidersContainer.appendChild(block);
+    }
+
+    function updateValue(i) {
+      const slider = document.getElementById('ch' + i);
+      const v = slider.value;
+      document.getElementById('val' + i).innerText = v;
+      slider.style.setProperty('--val', v);
+      // Only send DMX if not playing
+      if (!isPlaying) {
+        sendDMX();
+      }
+    }
+
+    function setSliderValues(values) {
+      // Support both [ [7], [7], ... ] and [7] (old format)
+      let arr = [];
+      if (Array.isArray(values) && values.length > 0 && Array.isArray(values[0])) {
+        arr = values[0];
+      } else if (Array.isArray(values)) {
+        arr = values;
+      }
+      // Always set 7 values, fallback to 0
+      for (let i = 0; i < 7; i++) {
+        const slider = document.getElementById('ch' + i);
+        slider.value = arr[i] !== undefined ? arr[i] : 0;
+        updateValue(i);
+      }
+    }
+
+    // --- Add: Disable sliders and start/end during playback, enable after stop ---
+    function setSlidersEnabled(enabled) {
+      for (let i = 0; i < 7; i++) {
+        document.getElementById('ch' + i).disabled = !enabled;
+      }
+      document.getElementById('start').disabled = !enabled;
+      document.getElementById('end').disabled = !enabled;
+      document.getElementById('createBtnTop').disabled = !enabled;
+      document.getElementById('resetBtn').disabled = !enabled;
+      // Also disable/enable start/end +/- buttons
+      document.getElementById('startMinusBtn').disabled = !enabled;
+      document.getElementById('startPlusBtn').disabled = !enabled;
+      document.getElementById('endMinusBtn').disabled = !enabled;
+      document.getElementById('endPlusBtn').disabled = !enabled;
+    }
+
+    // --- Add: Set start/end inputs programmatically only if not in manual mode ---
+    let manualStartEnd = false;
+
+    function setStartEndInputs(start, end) {
+      manualStartEnd = false; // Always reset before updating during playback or step
+      document.getElementById('start').value = start;
+      document.getElementById('end').value = end;
+    }
+
+    // Track manual changes
+    document.addEventListener('DOMContentLoaded', () => {
+      const startInput = document.getElementById('start');
+      const endInput = document.getElementById('end');
+      startInput.addEventListener('input', () => { manualStartEnd = true; });
+      endInput.addEventListener('input', () => { manualStartEnd = true; });
+    });
+
+    let selectedQueueIndex = null;
+
+    function updateFileList(queue, playStatus = {}) {
+      const queueFilesLabel = document.getElementById('queueFilesLabel');
+      queueFilesLabel.innerHTML = '';
+      if (!queue || !queue.length) {
+        queueFilesLabel.textContent = 'No files loaded.';
+        return;
+      }
+      queue.forEach((file, idx) => {
+        const div = document.createElement('div');
+        div.className = 'queue-file loaded' + (idx === selectedQueueIndex ? ' selected' : '');
+        const fileName = file.split('/').pop() || file;
+        let fileInfo = document.createElement('span');
+        fileInfo.style.flex = '1';
+        fileInfo.style.display = 'flex';
+        fileInfo.style.alignItems = 'center';
+        fileInfo.innerHTML = `<span style="font-weight:bold;color:#6c63ff;margin-right:10px;">#${idx + 1}</span> <span>${fileName}</span>`;
+        let isPlayingFile = false;
+        if (
+          playStatus &&
+          playStatus.playing &&
+          playStatus.current_file &&
+          (playStatus.current_file.endsWith(fileName) || playStatus.current_file === file)
+        ) {
+          isPlayingFile = true;
+          if (playStatus.current_step && playStatus.step_count) {
+            fileInfo.innerHTML += `&nbsp;<span style="color:#f7b801;font-weight:bold;">[Step ${playStatus.current_step}/${playStatus.step_count}]</span>`;
+          }
+        }
+        div.appendChild(fileInfo);
+        const btn = document.createElement('button');
+        btn.className = 'remove-btn';
+        btn.textContent = 'Remove';
+        btn.style.transition = 'none';
+        if (isPlayingFile) {
+          btn.disabled = true;
+          btn.title = "Cannot remove while playing";
+        } else {
+          btn.addEventListener('mousedown', function(e) {
+            e.stopPropagation();
+            removeSelected(idx);
+          });
+        }
+        div.appendChild(btn);
+        div.onclick = (e) => {
+          if (e.target === btn) return;
+          selectedQueueIndex = idx;
+          updateFileList(queue, playStatus);
+        };
+        queueFilesLabel.appendChild(div);
+      });
+    }
+
+    // Update removeSelected to accept an index and always clear selection if needed
+    async function removeSelected(idx) {
+      if (typeof idx !== 'number') idx = selectedQueueIndex;
+      if (idx === null || idx === undefined) return;
+      const res = await fetch('/remove', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ index: idx })
+      });
+      const data = await res.json();
+      // Always clear selection if the removed index was selected or if queue shrinks
+      if (selectedQueueIndex === idx || idx >= data.queue.length) selectedQueueIndex = null;
+      else if (selectedQueueIndex > idx) selectedQueueIndex--;
+      updateFileList(data.queue);
+      showStatusUpdate("File removed from queue");
+    }
+
+    // Override sendDMX to only send to selected lights in program creation mode
+    // Update sendDMX: during creation, send slider value to selected lights, and 0 to unselected in range
+    function sendDMX() {
+      if (isPlaying) return;
+      const start = parseInt(document.getElementById('start').value, 10);
+      const end = parseInt(document.getElementById('end').value, 10);
+      const values = [];
+      for (let i = 0; i < 7; i++) {
+        values.push(parseInt(document.getElementById('ch' + i).value, 10));
+      }
+      if (programMode) {
+        // In creation mode: send slider values to selected, zeros to unselected in range
+        for (let l = start; l <= end; l++) {
+          const v = selectedLights.includes(l) ? values : [0,0,0,0,0,0,0];
+          fetch('/set', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              start: l,
+              end: l,
+              values: v
+            })
+          });
+        }
+      } else {
+        // Normal: send to all in range
+        for (let l = start; l <= end; l++) {
+          fetch('/set', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              start: l,
+              end: l,
+              values: values
+            })
+          });
+        }
+      }
+    }
+
+    async function startProgramMode() {
+      const name = document.getElementById('programName').value || 'program';
+      const res = await fetch('/start_program_mode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      const data = await res.json();
+      if (data.status === 'started') {
+        programMode = true;
+        showStatusUpdate(`Creating program "${data.name}"`);
+        updateStepDurationVisibility();
+      }
+    }
+
+    let stepCountForSaveBtn = 0;
+
+    async function saveStep() {
+      if (!programMode) {
+        showStatusUpdate("Not in program mode");
+        return;
+      }
+      const start = parseInt(document.getElementById('start').value, 10);
+      const end = parseInt(document.getElementById('end').value, 10);
+      const duration = parseFloat(document.getElementById('stepDuration').value) || 1.0;
+      // Build values: array of arrays, one per light (from start to end)
+      const values = [];
+      for (let light = start; light <= end; light++) {
+        if (perLightValues[light]) {
+          values.push(perLightValues[light]);
+        } else {
+          // If not set, set all sliders to 0
+          const v = [];
+          for (let i = 0; i < 7; i++) v.push(0);
+          values.push(v);
+        }
+      }
+      // Clear perLightValues for next step
+      perLightValues = {};
+      const res = await fetch('/save_step', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ start, end, values, duration })
+      });
+      const data = await res.json();
+      if (data.status === 'step_saved') {
+        stepCountForSaveBtn = data.step_count;
+        document.getElementById('saveStepBtnTop').innerText = `➕ Save Step (${stepCountForSaveBtn})`;
+        document.getElementById('resetStepsBtnTopContainer').style.display = '';
+        showStatusUpdate(`Step saved (${data.step_count})`);
+        // After saving, update UI to clear marks
+        perLightValues = {};
+        renderLightButtons();
+      }
+    }
+
+    async function finalize() {
+      if (!programMode) {
+        showStatusUpdate("Not in program mode");
+        return;
+      }
+      const res = await fetch('/finalize_program', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      const data = await res.json();
+      if (data.status === 'saved') {
+        showStatusUpdate(`Program saved (${data.filename})`);
+        programMode = false;
+        updateStepDurationVisibility();
+        document.getElementById('saveStepBtnTop').style.display = 'none';
+        document.getElementById('finalizeBtnTop').style.display = 'none';
+        document.getElementById('createBtnTop').style.display = '';
+        stepCountForSaveBtn = 0;
+        document.getElementById('saveStepBtnTop').innerText = '➕ Save Step';
+        document.getElementById('resetStepsBtnTopContainer').style.display = 'none';
+      } else if (data.status === 'no_steps') {
+        showStatusUpdate("No steps to save. Program not saved.");
+        // Optionally, reset UI as if finalized
+        programMode = false;
+        updateStepDurationVisibility();
+        document.getElementById('saveStepBtnTop').style.display = 'none';
+        document.getElementById('finalizeBtnTop').style.display = 'none';
+        document.getElementById('createBtnTop').style.display = '';
+        stepCountForSaveBtn = 0;
+        document.getElementById('saveStepBtnTop').innerText = '➕ Save Step';
+        document.getElementById('resetStepsBtnTopContainer').style.display = 'none';
+      }
+    }
+
+    function resetSliders() {
+      for (let i = 0; i < 7; i++) {
+        document.getElementById('ch' + i).value = 0;
+        updateValue(i);
+      }
+      sendDMX();
+    }
+
+    let isPlaying = false;
+    let isPaused = false;
+    let playStopBtnLocked = false;
+    let pauseResumeBtnLocked = false;
+
+    async function togglePlayStop() {
+      if (playStopBtnLocked) return;
+      playStopBtnLocked = true;
+      document.getElementById('playStopBtn').disabled = true;
+      setSlidersEnabled(false);
+      try {
+        if (!isPlaying) {
+          manualStartEnd = false;
+          await fetch('/set_use_slider_speed', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ use_slider_speed: isSliderSpeedEnabled() })
+          });
+          const res = await fetch('/play', { method: 'POST' });
+          const data = await res.json();
+          if (data.status === "started") {
+            isPlaying = true;
+            document.getElementById('playStopBtn').innerText = "⏹️ Stop";
+            document.getElementById('pauseResumeBtn').style.display = '';
+            document.getElementById('pauseResumeBtn').innerText = "⏸️ Pause";
+            isPaused = false;
+            let stepCount = '';
+            try {
+              const statusRes = await fetch('/status');
+              const statusData = await statusRes.json();
+              if (statusData.current_file) {
+                const fileResp = await fetch(statusData.current_file.replace(/\\/g, '/'));
+                const steps = await fileResp.json();
+                if (steps && steps.length > 0) {
+                  // Only set sliders for the first step when playback starts
+                  setSliderValues(steps[0].values);
+                  setStartEndInputs(steps[0].start, steps[0].end);
+                }
+                stepCount = ` (${steps.length} steps)`;
+              }
+            } catch (e) { stepCount = ''; }
+            showStatusUpdate("Playing" + stepCount);
+          } else {
+            showStatusUpdate(data.message || "Error");
+          }
+        } else {
+          const res = await fetch('/stop', { method: 'POST' });
+          const data = await res.json();
+          isPlaying = false;
+          isPaused = false;
+          document.getElementById('playStopBtn').innerText = "▶️ Play";
+          document.getElementById('pauseResumeBtn').style.display = 'none';
+          manualStartEnd = false;
+          showStatusUpdate("Stopped");
+        }
+      } finally {
+        playStopBtnLocked = false;
+        document.getElementById('playStopBtn').disabled = false;
+      }
+    }
+
+    async function togglePauseResume() {
+      if (pauseResumeBtnLocked) return;
+      pauseResumeBtnLocked = true;
+      document.getElementById('pauseResumeBtn').disabled = true;
+      try {
+        if (!isPaused) {
+          const res = await fetch('/pause', { method: 'POST' });
+          const data = await res.json();
+          isPaused = true;
+          document.getElementById('pauseResumeBtn').innerText = "▶️ Resume";
+          showStatusUpdate("Paused");
+        } else {
+          const res = await fetch('/resume', { method: 'POST' });
+          const data = await res.json();
+          isPaused = false;
+          document.getElementById('pauseResumeBtn').innerText = "⏸️ Pause";
+          showStatusUpdate("Playing");
+        }
+      } finally {
+        pauseResumeBtnLocked = false;
+        document.getElementById('pauseResumeBtn').disabled = false;
+      }
+    }
+
+    async function uploadPrograms() {
+      const input = document.getElementById('uploadInput');
+      if (!input.files.length) return;
+      const formData = new FormData();
+      for (const file of input.files) {
+        formData.append('files', file);
+      }
+      const res = await fetch('/upload_program', {
+        method: 'POST',
+        body: formData
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.saved && data.saved.length) {
+          await fetch('/load', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ files: data.saved.map(f => "programs/" + f) })
+          });
+        }
+        input.value = '';
+        showStatusUpdate('Files uploaded and added to queue!');
+        const statusRes = await fetch('/status');
+        const statusData = await statusRes.json();
+        if (statusData.queue) updateFileList(statusData.queue);
+      } else {
+        showStatusUpdate('Upload failed');
+      }
+    }
+
+    function triggerUpload() {
+      document.getElementById('uploadInput').click();
+    }
+
+    function showStatusUpdate(msg) {
+      // No-op: status section removed
+    }
+
+    async function updateArduinoStatus() {
+      try {
+        // Add a cache-busting query param to avoid browser caching
+        const res = await fetch('/arduino_status?ts=' + Date.now());
+        const data = await res.json();
+        const el = document.getElementById('arduinoStatus');
+        if (data.connected) {
+          el.innerText = 'DMX Device Connected';
+          el.style.color = '#4caf50';
+        } else {
+          el.innerText = 'DMX Device Not Connected';
+          el.style.color = '#f44336';
+        }
+      } catch {
+        const el = document.getElementById('arduinoStatus');
+        el.innerText = 'Arduino Status Unknown';
+        el.style.color = '#f7b801';
+      }
+    }
+    setInterval(updateArduinoStatus, 2000);
+    window.onload = async function() {
+      await updateArduinoStatus();
+      const res = await fetch('/status');
+      const data = await res.json();
+      if (data.queue) updateFileList(data.queue, data);
+      pollPlayStatus();
+      try {
+        const modeRes = await fetch('/status');
+        const modeData = await modeRes.json();
+        if (modeData.loop_mode) {
+          document.getElementById('loopMode').value = modeData.loop_mode;
+        }
+        if (modeData.speed) {
+          document.getElementById('speedInput').value = speedToSlider(modeData.speed);
+          updateSpeedValue();
+        }
+      } catch {}
+    };
+
+    async function getSavedProgramNames() {
+      const res = await fetch('/list_programs');
+      const data = await res.json();
+      return data.files.map(f => f.split('/').pop().replace('.json', '').toLowerCase());
+    }
+
+    async function showProgramCreate() {
+      manualStartEnd = false; // Reset manual mode on create program
+      const existingNames = await getSavedProgramNames();
+      let name = prompt("Enter new program name:");
+      if (!name) return;
+      if (existingNames.includes(name.trim().toLowerCase())) {
+        showStatusUpdate("A program with this name already exists.");
+        return;
+      }
+      // Ensure a hidden input exists for programName
+      let programNameInput = document.getElementById('programName');
+      if (!programNameInput) {
+        programNameInput = document.createElement('input');
+        programNameInput.type = 'hidden';
+        programNameInput.id = 'programName';
+        document.body.appendChild(programNameInput);
+      }
+      programNameInput.value = name;
+      document.getElementById('createBtnTop').style.display = 'none';
+      stepCountForSaveBtn = 0;
+      document.getElementById('saveStepBtnTop').innerText = '➕ Save Step (0)';
+      document.getElementById('saveStepBtnTop').style.display = '';
+      document.getElementById('finalizeBtnTop').style.display = '';
+      document.getElementById('resetStepsBtnTopContainer').style.display = '';
+      startProgramMode();
+    }
+
+    async function pollPlayStatus() {
+      try {
+        const res = await fetch('/status');
+        const data = await res.json();
+        if (data.queue) updateFileList(data.queue, data);
+        let lightRangeText = '';
+        if (data.playing && data.current_file) {
+          setSlidersEnabled(false);
+          if (data.current_step && data.current_file) {
+            try {
+              const resp = await fetch(data.current_file.replace(/\\/g, '/'));
+              const steps = await resp.json();
+              const stepIdx = data.current_step - 1;
+              if (steps && steps[stepIdx]) {
+                // setSliderValues(steps[stepIdx].values); // <-- REMOVE THIS LINE
+                setStartEndInputs(steps[stepIdx].start, steps[stepIdx].end);
+                lightRangeText = `Lights: ${steps[stepIdx].start} - ${steps[stepIdx].end}`;
+                window.lastStepDuration = steps[stepIdx].duration || 1.0;
+              }
+            } catch {
+              window.lastStepDuration = null;
+            }
+          }
+          if (data.paused) {
+            isPaused = true;
+            document.getElementById('pauseResumeBtn').innerText = "▶️ Resume";
+          } else {
+            isPaused = false;
+            document.getElementById('pauseResumeBtn').innerText = "⏸️ Pause";
+          }
+          isPlaying = true;
+          document.getElementById('playStopBtn').innerText = "⏹️ Stop";
+          document.getElementById('pauseResumeBtn').style.display = '';
+        } else {
+          setSlidersEnabled(true);
+          isPlaying = false;
+          isPaused = false;
+          document.getElementById('playStopBtn').innerText = "▶️ Play";
+          document.getElementById('pauseResumeBtn').style.display = 'none';
+          manualStartEnd = false;
+          window.lastStepDuration = null;
+        }
+        updateSpeedSliderState();
+        var clr = document.getElementById('currentLightRange');
+        if (clr) clr.innerText = lightRangeText;
+      } catch (e) {
+        var clr = document.getElementById('currentLightRange');
+        if (clr) clr.innerText = '';
+        window.lastStepDuration = null;
+        updateSpeedSliderState();
+      }
+      setTimeout(pollPlayStatus, 100);
+    }
+
+    async function setLoopMode() {
+      const mode = document.getElementById('loopMode').value;
+      await fetch('/set_loop_mode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode })
+      });
+      showStatusUpdate("Loop mode set to " + mode);
+    }
+
+    // Update speed value display when slider moves (nonlinear mapping)
+    function sliderToSpeed(val) {
+      val = parseInt(val, 10);
+      if (val <= 50) {
+        // 0-50 => 0.1-1.0
+        return (0.1 + (val / 50) * (1.0 - 0.1));
+      } else {
+        // 51-100 => 1.0-10.0
+        return (1.0 + ((val - 50) / 50) * (10.0 - 1.0));
+      }
+    }
+    function speedToSlider(speed) {
+      speed = parseFloat(speed);
+      if (speed <= 1.0) {
+        return Math.round((speed - 0.1) / (1.0 - 0.1) * 50);
+      } else {
+        return Math.round(50 + (speed - 1.0) / (10.0 - 1.0) * 50);
+      }
+    }
+    function updateSpeedValue() {
+      const sliderVal = document.getElementById('speedInput').value;
+      const speed = sliderToSpeed(sliderVal).toFixed(1);
+      document.getElementById('speedValue').innerText = speed;
+    }
+    async function setSpeed() {
+      let sliderVal = document.getElementById('speedInput').value;
+      let speed = sliderToSpeed(sliderVal);
+      if (isNaN(speed) || speed < 0.1) speed = 0.1;
+      if (speed > 10) speed = 10;
+      document.getElementById('speedInput').value = speedToSlider(speed);
+      updateSpeedValue();
+      await fetch('/set_speed', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ speed })
+      });
+      showStatusUpdate("Speed set to " + speed.toFixed(1) + " sec");
+    }
+
+    function syncStartEnd() {
+      const startInput = document.getElementById('start');
+      const endInput = document.getElementById('end');
+      let start = parseInt(startInput.value, 10);
+      let end = parseInt(endInput.value, 10);
+      if (isNaN(start)) start = 1;
+      if (isNaN(end)) end = 1;
+      if (start > end) {
+        endInput.value = start;
+        end = start;
+      }
+      if (start < 1) startInput.value = start = 1;
+      if (end > 72) endInput.value = end = 72;
+    }
+    function changeStartEnd(which, delta) {
+      const startInput = document.getElementById('start');
+      const endInput = document.getElementById('end');
+      let start = parseInt(startInput.value, 10) || 1;
+      let end = parseInt(endInput.value, 10) || 1;
+
+      if (which === 'start') {
+        start += delta;
+        if (start < 1) start = 1;
+        if (start > 72) start = 72;
+        startInput.value = start;
+        if (start > end) {
+          endInput.value = start;
+          end = start;
+        }
+      } else if (which === 'end') {
+        // If start==end and decreasing end, also decrease start (down to 1)
+        if (start === end && delta < 0) {
+          end += delta;
+          if (end < 1) end = 1;
+          start = end;
+          startInput.value = start;
+          endInput.value = end;
+        } else {
+          end += delta;
+          if (end < 1) end = 1;
+          if (end > 72) end = 72;
+          endInput.value = end;
+          if (start > end) {
+            startInput.value = end;
+            start = end;
+          }
+        }
+      }
+      syncStartEnd();
+    }
+    async function showFileListPopup() {
+      document.getElementById('popupOverlay').style.display = '';
+      document.getElementById('webFilePopup').style.display = '';
+      loadFileListForPopup();
+    }
+    function closeFileListPopup() {
+      document.getElementById('popupOverlay').style.display = 'none';
+      document.getElementById('webFilePopup').style.display = 'none';
+    }
+    // --- Update loadFileListForPopup to add delete button, disable for loaded files ---
+    async function loadFileListForPopup() {
+      const fileListDiv = document.getElementById('webFileList');
+      fileListDiv.innerHTML = '<b>Loading files...</b>';
+      try {
+        const res = await fetch('/list_programs');
+        const data = await res.json();
+        // Get current queue for loaded status
+        const statusRes = await fetch('/status');
+        const statusData = await statusRes.json();
+        const loadedFiles = (statusData.queue || []).map(f => f.replace(/^programs[\\/]/, '').replace(/\\/g, '/'));
+        if (data.files && data.files.length) {
+          let html = '<ul style="list-style:none;padding:0;">';
+          data.files.forEach((fname, idx) => {
+            const isLoaded = loadedFiles.includes(fname);
+            html += `<li style='margin:10px 0; display:flex; align-items:center; gap:10px;'>
+              <span style='font-weight:bold; color:#ffe259; font-size:1.1em; margin-right:12px;'>${idx+1}.</span>
+              <span style='flex:1; color:#b2e0ff; font-size:1.1em;'>${fname}</span>
+              ${isLoaded
+                ? `<span style='margin-left:18px; background:#232; color:#4caf50; font-weight:bold; border-radius:6px; padding:4px 12px; border:1px solid #4caf50;'>Loaded</span>`
+                : `<button onclick="loadWebFile('programs/${fname}')" style='padding:7px 18px; border-radius:7px; background:#6c63ff; color:#fff; font-weight:bold; border:none; cursor:pointer; margin-left:18px;'>Load</button>
+                   <button
+                     onclick="deleteProgramFile('${fname}')"
+                     style="padding:7px 18px; border-radius:7px; background:#f44336; color:#fff; font-weight:bold; border:none; cursor:pointer; margin-left:10px;"
+                     title="Delete file"
+                   >Delete</button>`
+              }
+            </li>`;
+          });
+          html += '</ul>';
+          fileListDiv.innerHTML = html;
+        } else {
+          fileListDiv.innerHTML = '<i>No files found.</i>';
+        }
+      } catch {
+        fileListDiv.innerHTML = '<i>Error loading file list.</i>';
+      }
+    }
+    async function loadWebFile(filename) {
+      await fetch('/load', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ files: [filename] })
+      });
+      // Do NOT close the popup here!
+      // Refresh queue and file list in popup
+      const statusRes = await fetch('/status');
+      const statusData = await statusRes.json();
+      if (statusData.queue) updateFileList(statusData.queue, statusData);
+      loadFileListForPopup(); // Refresh popup to show "Loaded"
+      showStatusUpdate('File loaded to queue!');
+    }
+    // Add deleteProgramFile function
+    async function deleteProgramFile(fname) {
+      if (!confirm(`Delete file "${fname}"? This cannot be undone.`)) return;
+      const res = await fetch('/delete_program_file', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: fname })
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        showStatusUpdate('File deleted.');
+        loadFileListForPopup();
+      } else {
+        showStatusUpdate('Delete failed: ' + (data.message || 'Unknown error'));
+      }
+    }
+    // Show/hide step duration input only in program mode
+    function updateStepDurationVisibility() {
+      document.getElementById('stepDurationContainer').style.display = programMode ? '' : 'none';
+      updateLightSelectionArea();
+      if (!programMode) {
+        perLightValues = {};
+        selectedLights = [];
+        updateSelectedLightsDisplay();
+      }
+    }
+
+    // --- Per-light step value support ---
+    let selectedLights = [];
+    let perLightValues = {}; // {lightNum: [ch0..ch6]}
+    let lastStart = 1, lastEnd = 1;
+
+    function renderLightButtons() {
+      const start = parseInt(document.getElementById('start').value, 10);
+      const end = parseInt(document.getElementById('end').value, 10);
+      lastStart = start; lastEnd = end;
+      const row = document.getElementById('lightNumbersRow');
+      row.innerHTML = '';
+      for (let i = start; i <= end; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.innerText = i;
+        btn.className = 'light-num-btn';
+        btn.style = 'padding:6px 16px; border-radius:6px; margin:0 4px; background:#23283b; color:#f7b801; border:2px solid #6c63ff; font-weight:bold; font-size:1.1em;';
+        // Mark lights with saved values: visually mark and disable
+        if (perLightValues[i]) {
+          btn.style.border = '2.5px solid #f7b801';
+          btn.title = 'Saved';
+          btn.style.boxShadow = '0 0 8px #f7b80188';
+          btn.style.background = '#23283b';
+          btn.style.color = '#bbb';
+          btn.disabled = true;
+        } else {
+          // Mark selected
+          if (selectedLights.includes(i)) {
+            btn.style.background = '#6c63ff';
+            btn.style.color = '#fff';
+          }
+          btn.onclick = () => {
+            if (selectedLights.includes(i)) {
+              selectedLights = selectedLights.filter(x => x !== i);
+            } else {
+              selectedLights.push(i);
+            }
+            renderLightButtons();
+            updateSelectedLightsDisplay();
+          };
+        }
+        row.appendChild(btn);
+      }
+      // Show/hide Set Selection button
+      document.getElementById('setSelectionBtn').style.display = selectedLights.length > 0 && programMode ? '' : 'none';
+      // Show/hide Reset Selection button
+      document.getElementById('resetSelectionBtn').style.display = selectedLights.length > 0 && programMode ? '' : 'none';
+    }
+
+    function updateSelectedLightsDisplay() {
+      // Do nothing (no display of selected lights)
+    }
+
+    // Show/hide light selection area based on programMode
+    function updateLightSelectionArea() {
+      document.getElementById('lightSelectionArea').style.display = programMode ? '' : 'none';
+    }
+
+    // When start/end changes, rerender buttons and clear selection
+    function syncStartEnd() {
+      const startInput = document.getElementById('start');
+      const endInput = document.getElementById('end');
+      let start = parseInt(startInput.value, 10);
+      let end = parseInt(endInput.value, 10);
+      if (isNaN(start)) start = 1;
+      if (isNaN(end)) end = 1;
+      if (start > end) {
+        endInput.value = start;
+        end = start;
+      }
+      if (start < 1) startInput.value = start = 1;
+      if (end > 72) endInput.value = end = 72;
+      renderLightButtons();
+      selectedLights = [];
+      updateSelectedLightsDisplay();
+    }
+
+    // Set Selection button logic
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('setSelectionBtn').onclick = function() {
+        // Get current slider values
+        const vals = [];
+        for (let i = 0; i < 7; i++) {
+          vals.push(parseInt(document.getElementById('ch' + i).value, 10));
+        }
+        // Assign to all selected lights
+        for (const light of selectedLights) {
+          perLightValues[light] = vals.slice();
+        }
+        // Optionally, clear selection after setting
+        selectedLights = [];
+        renderLightButtons();
+        updateSelectedLightsDisplay();
+      };
+      // Add reset selection button logic
+      document.getElementById('resetSelectionBtn').onclick = function() {
+        selectedLights = [];
+        renderLightButtons();
+        updateSelectedLightsDisplay();
+      };
+      renderLightButtons();
+      updateLightSelectionArea();
+    });
+
+    // When entering program mode or changing start/end, reset perLightValues
+    async function startProgramMode() {
+      const name = document.getElementById('programName').value || 'program';
+      const res = await fetch('/start_program_mode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      const data = await res.json();
+      if (data.status === 'started') {
+        programMode = true;
+        showStatusUpdate(`Creating program "${data.name}"`);
+        updateStepDurationVisibility();
+      }
+      perLightValues = {};
+      renderLightButtons();
+      selectedLights = [];
+      updateSelectedLightsDisplay();
+      updateLightSelectionArea();
+    }
+    function setStartEndInputs(start, end) {
+      manualStartEnd = false; // Always reset before updating during playback or step
+      document.getElementById('start').value = start;
+      document.getElementById('end').value = end;
+      renderLightButtons();
+      selectedLights = [];
+      updateSelectedLightsDisplay();
+    }
+
+    // Update: When user changes speed source during playback, notify backend immediately
+    function setSpeedSource(useSlider) {
+      if (useSlider) {
+        document.getElementById('useSliderSpeedToggle').classList.add('active');
+        document.getElementById('useSavedDurationToggle').classList.remove('active');
+      } else {
+        document.getElementById('useSliderSpeedToggle').classList.remove('active');
+        document.getElementById('useSavedDurationToggle').classList.add('active');
+      }
+      updateSpeedSliderState();
+      // Notify backend if playing
+      if (isPlaying) {
+        fetch('/set_use_slider_speed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ use_slider_speed: useSlider })
+        });
+      }
+    }
+
+    function isSliderSpeedEnabled() {
+      return document.getElementById('useSliderSpeedToggle').classList.contains('active');
+    }
+
+    function updateSpeedSliderState() {
+      const sliderBtn = document.getElementById('useSliderSpeedToggle');
+      const savedBtn = document.getElementById('useSavedDurationToggle');
+      if (isSliderSpeedEnabled()) {
+        sliderBtn.classList.add('active');
+        sliderBtn.style.background = '#6c63ff';
+        sliderBtn.style.color = '#fff';
+        savedBtn.classList.remove('active');
+        savedBtn.style.background = '#23283b';
+        savedBtn.style.color = '#6c63ff';
+      } else {
+        savedBtn.classList.add('active');
+        savedBtn.style.background = '#6c63ff';
+        savedBtn.style.color = '#fff';
+        sliderBtn.classList.remove('active');
+        sliderBtn.style.background = '#23283b';
+        sliderBtn.style.color = '#6c63ff';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Add event listeners for speed source buttons
+      document.getElementById('useSliderSpeedToggle').onclick = function() {
+        setSpeedSource(true);
+      };
+      document.getElementById('useSavedDurationToggle').onclick = function() {
+        setSpeedSource(false);
+      };
+      // Set default to slider speed
+      setSpeedSource(true);
+    });
+
+    // Add step duration +/- button logic
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('stepDurationMinusBtn').onclick = function() {
+        const input = document.getElementById('stepDuration');
+        let val = parseFloat(input.value) || 1.0;
+        val = Math.max(0.1, val - 0.1);
+        input.value = val.toFixed(1);
+      };
+      document.getElementById('stepDurationPlusBtn').onclick = function() {
+        const input = document.getElementById('stepDuration');
+        let val = parseFloat(input.value) || 1.0;
+        val = Math.min(60, val + 0.1);
+        input.value = val.toFixed(1);
+      };
+    });
+
+    // Utility for press-and-hold increment/decrement
+    function addHoldButton(btnId, onStep, stepDelay = 120) {
+      let interval = null;
+      let timeout = null;
+      const btn = document.getElementById(btnId);
+      btn.addEventListener('mousedown', function () {
+        onStep();
+        timeout = setTimeout(() => {
+          interval = setInterval(onStep, stepDelay);
+        }, 350);
+      });
+      btn.addEventListener('mouseup', function () {
+        clearTimeout(timeout);
+        clearInterval(interval);
+      });
+      btn.addEventListener('mouseleave', function () {
+        clearTimeout(timeout);
+        clearInterval(interval);
+      });
+      btn.addEventListener('touchstart', function (e) {
+        e.preventDefault();
+        onStep();
+        timeout = setTimeout(() => {
+          interval = setInterval(onStep, stepDelay);
+        }, 350);
+      }, { passive: false });
+      btn.addEventListener('touchend', function () {
+        clearTimeout(timeout);
+        clearInterval(interval);
+      });
+      btn.addEventListener('touchcancel', function () {
+        clearTimeout(timeout);
+        clearInterval(interval);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Remove default onclick handlers for start/end +/- buttons to prevent double increment
+      document.getElementById('startMinusBtn').onclick = null;
+      document.getElementById('startPlusBtn').onclick = null;
+      document.getElementById('endMinusBtn').onclick = null;
+      document.getElementById('endPlusBtn').onclick = null;
+
+      // Start/End +/- hold logic
+      addHoldButton('startMinusBtn', () => changeStartEnd('start', -1));
+      addHoldButton('startPlusBtn', () => changeStartEnd('start', 1));
+      addHoldButton('endMinusBtn', () => changeStartEnd('end', -1));
+      addHoldButton('endPlusBtn', () => changeStartEnd('end', 1));
+    });
+
+    // ...existing code...
+
+    function resetSavedSteps() {
+      if (!programMode) return;
+      if (!confirm("Are you sure you want to reset all saved steps?")) return;
+      stepCountForSaveBtn = 0;
+      if (typeof perLightValues !== "undefined") perLightValues = {};
+      if (typeof selectedLights !== "undefined") selectedLights = [];
+      let programNameInput = document.getElementById('programName');
+      let name = programNameInput ? programNameInput.value : 'program';
+      fetch('/start_program_mode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      })
+      .then(response => response.json())
+      .then(data => {
+        // After backend resets, update UI and step count
+        document.getElementById('saveStepBtnTop').innerText = '➕ Save Step (0)';
+        stepCountForSaveBtn = 0;
+        perLightValues = {};
+        renderLightButtons();
+        updateSelectedLightsDisplay();
+        showStatusUpdate("All steps reset.");
+      });
+    }
+  </script>
+</body>
+</html>
